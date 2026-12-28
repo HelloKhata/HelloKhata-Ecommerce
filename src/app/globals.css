@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Set per shop in app/shop/layout.tsx */
+  --color-primary: var(--shop-primary);
+  --color-on-primary: var(--shop-on-primary);
+  --color-tint: color-mix(in oklab, var(--shop-primary) 10%, white);
+  --radius-shop: var(--shop-radius);
+
+  /* The platform: the red cloth cover and ruled pages of a khata */
+  --color-khata: #a81c2b;
+  --color-khata-dark: #7f1220;
+  --color-ink: #1c2333;
+  --color-page: #f3f6fa;
+  --color-rule: #cdd9e8;
+}
+
+@layer base {
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .shop-button {
+    @apply inline-flex min-h-11 items-center justify-center rounded-shop bg-primary px-5 py-2 font-semibold text-on-primary transition-opacity hover:opacity-90 disabled:opacity-50;
+  }
+
+  .shop-input {
+    @apply block min-h-11 w-full rounded-shop border border-neutral-400 bg-white px-3 py-2 text-neutral-900 focus-visible:outline-primary;
+  }
+
+  .khata-button {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md bg-khata px-5 py-2 font-semibold text-white transition-colors hover:bg-khata-dark disabled:opacity-50;
+  }
+
+  .khata-button-plain {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md border border-ink/30 bg-white px-4 py-2 font-semibold text-ink transition-colors hover:border-ink disabled:opacity-50;
+  }
+
+  .khata-input {
+    @apply block min-h-11 w-full rounded-md border border-ink/40 bg-white px-3 py-2 text-ink focus-visible:outline-khata;
+  }
+}

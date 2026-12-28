@@ -1,0 +1,139 @@
+// Only what the websites need. Orders, invoices, stock and customers belong to the ERP.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A merchant who is signed in to the dashboard.
+model Session {
+  /// SHA-256 of the cookie, so a leaked database cannot be used to sign in.
+  id         String   @id
+  businessId String
+  userName   String
+  /// Encrypted ERP access token. The session ends with it.
+  erpToken   String
+  expiresAt  DateTime
+
+  @@index([expiresAt])
+}
+
+/// One website, connected to one branch of one ERP business.
+model Site {
+  id               String         @id @default(uuid())
+  businessId       String
+  branchId         String
+  /// Subdomain
+  slug             String         @unique
+  name             String
+  language         Language       @default(bn)
+  currency         String
+  clientId         String         @unique
+  /// Encrypted
+  clientSecret     String
+  storeId          String
+  /// Design being edited, visible in the preview only
+  draft            Json
+  /// Design customers see. Null until the site is published
+  live             Json?
+  /// [{ id, name, fee }]
+  deliveryZones    Json
+  /// Changes in the ERP up to this moment have been copied
+  catalogSyncedAt  DateTime?
+  /// Last attempt, so that only one visitor starts a sync
+  catalogCheckedAt DateTime?
+  createdAt        DateTime       @default(now())
+  products         Product[]
+  orders           Order[]
+  media            Media[]
+
+  @@index([businessId])
+}
+
+enum Language {
+  bn
+  en
+}
+
+/// Copy of the ERP catalogue for fast pages, search and categories. The cart and checkout
+/// always ask the ERP, so an outdated copy can never be sold.
+model Product {
+  id             String        @id @default(uuid())
+  siteId         String
+  sku            String
+  name           String
+  description    String?
+  brand          String?
+  categoryId     String?
+  categoryName   String?
+  categoryNameBn String?
+  unit           String?
+  allowDecimal   Boolean
+  price          Float
+  taxRate        Float
+  stock          Float
+  /// Address given by the ERP
+  image          String?
+  erpUpdatedAt   DateTime
+  site           Site          @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  picture        ProductImage?
+
+  @@unique([siteId, sku])
+  @@index([siteId, categoryId])
+}
+
+/// Product picture, copied on first view because ERP pictures need an access token.
+model ProductImage {
+  productId String   @id
+  /// `Product.image` and `erpUpdatedAt` at the time of copying
+  version   String
+  mime      String
+  data      Bytes
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+/// Logo or banner uploaded by the merchant.
+model Media {
+  id        String   @id @default(uuid())
+  siteId    String
+  mime      String
+  data      Bytes
+  createdAt DateTime @default(now())
+  site      Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@index([siteId])
+}
+
+/// Links a checkout to its ERP order. Saved before the ERP is called, so a retry reuses
+/// the same number and cannot create a second order.
+model Order {
+  /// Unguessable: whoever has the link can see the order
+  id            String     @id @default(uuid())
+  siteId        String
+  /// Shown to the customer, and the `external_order_id` in the ERP
+  number        String
+  checkoutKey   String
+  state         OrderState @default(PENDING)
+  /// Exact request sent to the ERP
+  request       Json
+  customerPhone String
+  clientIp      String?
+  erpOrderId    String?
+  erpSaleId     String?
+  createdAt     DateTime   @default(now())
+  site          Site       @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@unique([siteId, number])
+  @@unique([siteId, checkoutKey])
+  @@index([siteId, createdAt])
+  @@index([siteId, customerPhone, createdAt])
+}
+
+enum OrderState {
+  /// The ERP has not confirmed it (yet)
+  PENDING
+  PLACED
+}
