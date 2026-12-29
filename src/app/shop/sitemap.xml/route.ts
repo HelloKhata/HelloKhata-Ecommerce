@@ -11,7 +11,7 @@ export async function GET() {
   if (!site?.live) return new Response(null, { status: 404 });
   const root = shopUrl(site.slug, env().ROOT_DOMAIN);
   const products = await db().product.findMany({
-    where: { siteId: site.id },
+    where: { siteId: site.id, isShown: true },
     select: { sku: true },
     orderBy: { sku: "asc" },
     take: LIMIT - 2,

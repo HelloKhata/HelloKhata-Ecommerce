@@ -19,7 +19,7 @@ export async function loadCart(site: Site): Promise<CartLine[]> {
   // A comma separates SKUs in the request, so one inside a SKU cannot be sent
   const skus = entries.map(({ sku }) => sku).filter((sku) => !sku.includes(","));
   const [products, { data: live }] = await Promise.all([
-    db().product.findMany({ where: { siteId: site.id, sku: { in: skus } } }),
+    db().product.findMany({ where: { siteId: site.id, isShown: true, sku: { in: skus } } }),
     skus.length
       ? callAsSite<ErpStock[]>(site, "GET", `/stock?skus=${encodeURIComponent(skus.join(","))}`)
       : { data: [] },
@@ -27,7 +27,7 @@ export async function loadCart(site: Site): Promise<CartLine[]> {
   return buildLines(entries, products, live);
 }
 
-/** Products that no longer exist are left out; ones with too little stock are marked. */
+/** Products that no longer exist or are hidden are left out; ones with too little stock are marked. */
 export function buildLines(
   entries: CartEntry[],
   products: Product[],

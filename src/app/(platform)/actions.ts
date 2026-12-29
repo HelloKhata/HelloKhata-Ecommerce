@@ -7,7 +7,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { PlatformError } from "@/i18n/platform";
-import { syncCatalog } from "@/lib/catalog";
+import { setShown, syncCatalog, VISIBILITIES } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { deliveryZonesSchema, designSchema, type Design } from "@/lib/design";
 import { callAsMerchant, callAsSite, ErpError, type ErpOrder } from "@/lib/erp";
@@ -70,6 +70,32 @@ export async function syncNow(siteId: string): Promise<Failure | { ok: true }> {
   try {
     // From the beginning, which also repairs a copy that went wrong
     await syncCatalog({ ...(await getEditableSite(siteId)), catalogSyncedAt: null });
+  } catch (error) {
+    return { error: toPlatformError(error) };
+  }
+  refresh();
+  return { ok: true };
+}
+
+const shownTargetSchema = z.union([
+  z.object({ productId: z.uuid() }),
+  z.object({
+    search: z.string().max(80),
+    categoryId: z.string().max(60),
+    visibility: z.enum(VISIBILITIES),
+  }),
+]);
+
+/** Shows products in the shop or hides them: one, or all that match a filter. */
+export async function showProducts(
+  siteId: string,
+  input: z.infer<typeof shownTargetSchema>,
+  isShown: boolean,
+): Promise<Failure | { ok: true }> {
+  const target = shownTargetSchema.safeParse(input);
+  if (!target.success || typeof isShown !== "boolean") return { error: "invalid" };
+  try {
+    await setShown((await getEditableSite(siteId)).id, target.data, isShown);
   } catch (error) {
     return { error: toPlatformError(error) };
   }

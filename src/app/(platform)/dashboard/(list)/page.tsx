@@ -13,7 +13,7 @@ export default async function DashboardPage() {
   const [sites, lang] = await Promise.all([getMySites(), getPlatformLanguage()]);
   const t = getPlatformText(lang);
   return (
-    <>
+    <div className="mx-auto max-w-5xl px-4 py-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-bold">{t.mySites}</h1>
         {sites.length > 0 && (
@@ -51,6 +51,6 @@ export default async function DashboardPage() {
           ))}
         </ul>
       )}
-    </>
+    </div>
   );
 }

@@ -65,10 +65,20 @@ export async function exchangeShopCode(code: string): Promise<string> {
 export type SiteCredentials = { clientId: string; clientSecret: string };
 
 const tokens = new Map<string, { value: string; endsAt: number }>();
+const tokenRequests = new Map<string, Promise<string>>();
 
-async function getSiteToken({ clientId, clientSecret }: SiteCredentials): Promise<string> {
-  const cached = tokens.get(clientId);
+/** Simultaneous calls share one request, because the ERP allows few token requests a minute. */
+async function getSiteToken(site: SiteCredentials): Promise<string> {
+  const cached = tokens.get(site.clientId);
   if (cached && cached.endsAt > Date.now()) return cached.value;
+  const running = tokenRequests.get(site.clientId);
+  if (running) return running;
+  const request = requestSiteToken(site).finally(() => tokenRequests.delete(site.clientId));
+  tokenRequests.set(site.clientId, request);
+  return request;
+}
+
+async function requestSiteToken({ clientId, clientSecret }: SiteCredentials): Promise<string> {
   const response = await send("POST", "/v1/auth/token", null, {
     client_id: clientId,
     client_secret: decrypt(clientSecret),
@@ -164,6 +174,14 @@ export type ErpOrder = {
     due_amount: number;
   };
   created_at: string;
+};
+
+/** Sales of a store. The ERP also sends cost and profit, which this project does not use. */
+export type ErpSummary = {
+  /** Without cancelled orders */
+  orders: number;
+  /** After discounts, with tax and delivery, before returns */
+  gross_sales: number;
 };
 
 /** Calls an ERP endpoint that needs no sign-in. */

@@ -12,12 +12,15 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DesignPage({ params }: PageProps<"/dashboard/[id]/design">) {
   const [site, lang] = await Promise.all([getMySite((await params).id), getPlatformLanguage()]);
   return (
-    <DesignForm
-      siteId={site.id}
-      siteName={site.name}
-      lang={lang}
-      saved={readDesign(site.draft)}
-      fontClasses={FONT_CLASS}
-    />
+    // Wider than this, the theme drawings would fill the screen
+    <div className="max-w-5xl">
+      <DesignForm
+        siteId={site.id}
+        siteName={site.name}
+        lang={lang}
+        saved={readDesign(site.draft)}
+        fontClasses={FONT_CLASS}
+      />
+    </div>
   );
 }

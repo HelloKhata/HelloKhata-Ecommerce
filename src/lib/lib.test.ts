@@ -5,6 +5,7 @@ import { createPreviewToken, decrypt, encrypt, isPreviewToken } from "./crypto";
 import { DEFAULT_DESIGN, designSchema, getTextColor } from "./design";
 import { isAllowedSlug, isFromErp, parseHost, shopUrl } from "./hosts";
 import { detectImage } from "./image";
+import { countStatuses, type LiveOrder } from "./orders";
 import { normalizePhone } from "./phone";
 
 afterEach(() => vi.useRealTimers());
@@ -126,5 +127,29 @@ describe("detectImage", () => {
     expect(detectImage(Buffer.from("\xff\xd8\xff\xe0", "latin1"))).toBe("image/jpeg");
     expect(detectImage(Buffer.from("RIFF1234WEBPVP8 "))).toBe("image/webp");
     expect(detectImage(Buffer.from("<svg onload=alert(1)>"))).toBeNull();
+  });
+});
+
+describe("countStatuses", () => {
+  it("leaves closed orders out of delivery and payment, and counts unreadable ones", () => {
+    const order = (status: string, delivery_status: string, payment_status: string) =>
+      ({ erp: { status, delivery_status, payment_status } }) as LiveOrder;
+    const { stages, payments, unknown } = countStatuses([
+      order("confirmed", "pending", "unpaid"),
+      order("confirmed", "delivered", "paid"),
+      order("cancelled", "pending", "unpaid"),
+      order("returned", "delivered", "refunded"),
+      { erp: null },
+    ]);
+    expect(stages).toEqual({
+      pending: 1,
+      processing: 0,
+      shipped: 0,
+      delivered: 1,
+      cancelled: 1,
+      returned: 1,
+    });
+    expect(payments).toMatchObject({ unpaid: 1, paid: 1, refunded: 0 });
+    expect(unknown).toBe(1);
   });
 });

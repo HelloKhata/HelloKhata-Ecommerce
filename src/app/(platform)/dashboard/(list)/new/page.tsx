@@ -18,10 +18,14 @@ export default async function NewSitePage() {
   try {
     branches = await callAsMerchant<Branch[]>(token, "GET", "/branches?isActive=true");
   } catch (error) {
-    return <p role="alert">{t.errors[toPlatformError(error)]}</p>;
+    return (
+      <p role="alert" className="px-4 py-8 text-center">
+        {t.errors[toPlatformError(error)]}
+      </p>
+    );
   }
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="mx-auto max-w-xl px-4 py-8">
       <h1 className="mb-6 text-3xl font-bold">{t.newSite}</h1>
       <NewSiteForm
         lang={lang}

@@ -2,8 +2,17 @@
 
 import type { Language } from "@prisma/client";
 import { useState, useTransition } from "react";
-import { cancelOrder, receiveCash, syncNow, takeOffline } from "@/app/(platform)/actions";
+import {
+  cancelOrder,
+  receiveCash,
+  showProducts,
+  syncNow,
+  takeOffline,
+} from "@/app/(platform)/actions";
+import { formatNumber } from "@/i18n/format";
 import { getPlatformText, type PlatformError } from "@/i18n/platform";
+import { fill } from "@/i18n/shop";
+import type { ChoiceFilter } from "@/lib/catalog";
 
 type Result = { error: PlatformError } | { ok: true };
 type Props = {
@@ -52,6 +61,22 @@ export function SyncButton({ siteId, lang }: SiteProps) {
   const t = getPlatformText(lang);
   return (
     <ActionButton lang={lang} label={t.syncNow} doneText={t.synced} run={() => syncNow(siteId)} />
+  );
+}
+
+type ShowAllProps = SiteProps & { filter: ChoiceFilter; count: number; isShown: boolean };
+
+/** Shows or hides every product of the current search, not only those on this page. */
+export function ShowAllButton({ siteId, lang, filter, count, isShown }: ShowAllProps) {
+  const t = getPlatformText(lang);
+  const values = { count: formatNumber(count, lang) };
+  return (
+    <ActionButton
+      lang={lang}
+      label={fill(isShown ? t.showAll : t.hideAll, values)}
+      confirmText={fill(isShown ? t.showAllConfirm : t.hideAllConfirm, values)}
+      run={() => showProducts(siteId, filter, isShown)}
+    />
   );
 }
 

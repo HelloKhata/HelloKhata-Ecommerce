@@ -77,6 +77,8 @@ model Product {
   stock          Float
   /// Address given by the ERP
   image          String?
+  /// Chosen by the merchant. New products stay hidden until then
+  isShown        Boolean       @default(false)
   erpUpdatedAt   DateTime
   site           Site          @relation(fields: [siteId], references: [id], onDelete: Cascade)
   picture        ProductImage?

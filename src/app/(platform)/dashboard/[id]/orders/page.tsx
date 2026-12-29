@@ -4,9 +4,8 @@ import { CancelButton, CashButton } from "@/components/platform/action-button";
 import { DeliveryForm } from "@/components/platform/delivery-form";
 import { formatDate, formatMoney, formatNumber } from "@/i18n/format";
 import { getPlatformText } from "@/i18n/platform";
-import { db } from "@/lib/db";
-import { callAsSite, ErpError, type ErpOrder } from "@/lib/erp";
 import { getMySite, getPlatformLanguage } from "@/lib/merchant";
+import { findLiveOrders } from "@/lib/orders";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: getPlatformText(await getPlatformLanguage()).orders };
@@ -26,26 +25,10 @@ export default async function OrdersPage({
   ]);
   const t = getPlatformText(lang);
   const page = Math.min(10_000, Math.max(1, Math.trunc(Number(query.page)) || 1));
-  const saved = await db().order.findMany({
-    where: { siteId: site.id, state: "PLACED" },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  const { orders, hasMore } = await findLiveOrders(site, {
     skip: (page - 1) * PAGE_SIZE,
-    take: PAGE_SIZE + 1,
+    take: PAGE_SIZE,
   });
-  const orders = await Promise.all(
-    saved.slice(0, PAGE_SIZE).map(async ({ id, number, erpOrderId, createdAt }) => ({
-      id,
-      number,
-      createdAt,
-      erp: await callAsSite<ErpOrder>(site, "GET", `/orders/${erpOrderId}`).then(
-        ({ data }) => data,
-        (error) => {
-          if (error instanceof ErpError) return null;
-          throw error;
-        },
-      ),
-    })),
-  );
   const money = (amount: number) => formatMoney(amount, site.currency, lang);
   const link = "min-h-11 font-semibold underline underline-offset-4";
 
@@ -126,7 +109,7 @@ export default async function OrdersPage({
         ) : (
           <span />
         )}
-        {saved.length > PAGE_SIZE && (
+        {hasMore && (
           <Link href={`?page=${page + 1}`} className={link}>
             {t.older}
           </Link>
