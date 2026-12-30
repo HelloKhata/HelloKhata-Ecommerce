@@ -80,7 +80,7 @@ export async function requireMerchant(): Promise<Merchant> {
 
 /**
  * Lists the sites this user may manage. The ERP decides on every request, so a user who loses
- * access to a branch, or a website that is disconnected in the ERP, disappears here at once.
+ * the permission, or a website that is disconnected in the ERP, disappears here at once.
  */
 export const getMySites = cache(async (): Promise<Site[]> => {
   const { token, businessId } = await requireMerchant();

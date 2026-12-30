@@ -16,6 +16,7 @@ import { detectImage } from "@/lib/image";
 import {
   endSession,
   getEditableSite,
+  getMySites,
   PLATFORM_LANGUAGE_COOKIE,
   requireMerchant,
   startSession,
@@ -52,7 +53,6 @@ export async function signOut() {
 const newSiteSchema = z.object({
   name: z.string().trim().min(2).max(100),
   slug: z.string().trim().toLowerCase(),
-  branchId: z.string().min(1).max(60),
   language: z.enum(["bn", "en"]),
 });
 
@@ -68,8 +68,36 @@ export async function createSiteAction(_: unknown, form: FormData): Promise<Fail
 
 export async function syncNow(siteId: string): Promise<Failure | { ok: true }> {
   try {
-    // From the beginning, which also repairs a copy that went wrong
-    await syncCatalog({ ...(await getEditableSite(siteId)), catalogSyncedAt: null });
+    // Every change since the beginning repairs a copy that went wrong. Asking for changes
+    // instead of for all products matters: only then does the ERP name the removed ones
+    await syncCatalog({ ...(await getEditableSite(siteId)), catalogSyncedAt: new Date(0) });
+  } catch (error) {
+    return { error: toPlatformError(error) };
+  }
+  refresh();
+  return { ok: true };
+}
+
+/**
+ * Changes the branch that serves online orders. It applies to every shop of the business, so
+ * the products of all of them are updated before the merchant sees the result.
+ */
+export async function saveOnlineBranch(branchId: string): Promise<Failure | { ok: true }> {
+  const input = z.string().min(1).max(60).safeParse(branchId);
+  if (!input.success) return { error: "invalid" };
+  try {
+    // The ERP checks that this user may change it and has access to the branch
+    const { token } = await requireMerchant();
+    await callAsMerchant(token, "PATCH", "/v1/settings", { online_branch_id: input.data });
+    await Promise.all(
+      (await getMySites()).map((site) =>
+        syncCatalog(site).catch((error) => {
+          if (!(error instanceof ErpError)) throw error;
+          // The branch is changed already; the next visit to the shop tries again
+          console.error(`Catalogue of ${site.slug} was not updated:`, error.message);
+        }),
+      ),
+    );
   } catch (error) {
     return { error: toPlatformError(error) };
   }

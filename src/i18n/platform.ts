@@ -55,8 +55,11 @@ const en = {
   siteName: "Shop name",
   address: "Web address",
   addressHint: "3 to 40 small letters, digits or dashes. It cannot be changed later.",
-  branch: "Branch",
-  branchHint: "The website sells the products of this branch.",
+  onlineBranch: "Which branch serves online orders?",
+  onlineBranchHint:
+    "Your shop shows this branch's stock, and new orders and their money go to it. To sell another branch's product online, transfer its stock here in Hello Khata.",
+  onlineBranchConfirm:
+    "Send new online orders to this branch? Earlier orders stay in their branch. Products this branch does not have are removed from your shop, and you must tick them again if they return.",
   language: "Main language",
   languageHint: "Visitors can switch to the other language.",
   create: "Create shop",
@@ -107,7 +110,7 @@ const en = {
   syncNow: "Update products now",
   synced: "Products are up to date.",
   noProductsHint:
-    "No products yet. A product appears here when it is active in Hello Khata and has a SKU and a price.",
+    "No products yet. A product appears here when it is active in Hello Khata, has a SKU and a price, and is in the branch that serves online orders.",
   publishFirst: "Your shop is ready. Choose a design, then publish it.",
   chooseDesign: "Choose design",
   theme: "Theme",
@@ -202,6 +205,7 @@ const en = {
     unavailable: "Hello Khata cannot be reached right now. Please try again shortly.",
     permission: "Your Hello Khata user is not allowed to do this. Ask the business owner.",
     slug: "Use 3 to 40 small letters, digits or dashes.",
+    siteExists: "You already have a shop. Each business can have one.",
     slugTaken: "This web address is taken. Choose another one.",
     image: "Use a PNG, JPG or WebP picture up to 2 MB.",
     tooManyImages: "Too many pictures were uploaded. Save the design and try again tomorrow.",
@@ -260,8 +264,11 @@ const bn: PlatformText = {
   siteName: "দোকানের নাম",
   address: "ওয়েব ঠিকানা",
   addressHint: "৩ থেকে ৪০টি ছোট হাতের ইংরেজি অক্ষর, সংখ্যা বা ড্যাশ। পরে বদলানো যাবে না।",
-  branch: "শাখা",
-  branchHint: "ওয়েবসাইটে এই শাখার পণ্য বিক্রি হবে।",
+  onlineBranch: "অনলাইন অর্ডার কোন শাখা দেবে?",
+  onlineBranchHint:
+    "আপনার ওয়েবসাইটে এই শাখার স্টক দেখা যাবে, নতুন অর্ডার ও টাকার হিসাবও এখানে যাবে। অন্য শাখার পণ্য অনলাইনে বেচতে হ্যালো খাতায় এই শাখায় স্টক ট্রান্সফার করুন।",
+  onlineBranchConfirm:
+    "নতুন অনলাইন অর্ডার এই শাখায় পাঠাবেন? পুরোনো অর্ডার আগের শাখাতেই থাকবে। যে পণ্য এই শাখায় নেই, তা দোকান থেকে সরে যাবে; পরে ফিরে এলে আবার টিক দিতে হবে।",
   language: "প্রধান ভাষা",
   languageHint: "ক্রেতা চাইলে অন্য ভাষায় দেখতে পারবেন।",
   create: "দোকান তৈরি করুন",
@@ -312,7 +319,7 @@ const bn: PlatformText = {
   syncNow: "এখনই পণ্য আপডেট করুন",
   synced: "সব পণ্য আপডেট আছে।",
   noProductsHint:
-    "এখনও কোনো পণ্য নেই। হ্যালো খাতায় পণ্যটি সক্রিয় থাকলে এবং SKU ও দাম দেওয়া থাকলে এখানে আসবে।",
+    "এখনও কোনো পণ্য নেই। যে শাখা অনলাইন অর্ডার দেয়, হ্যালো খাতায় সেখানে পণ্যটি সক্রিয় থাকলে এবং SKU ও দাম দেওয়া থাকলে এখানে আসবে।",
   publishFirst: "আপনার দোকান তৈরি। ডিজাইন বেছে নিয়ে প্রকাশ করুন।",
   chooseDesign: "ডিজাইন বেছে নিন",
   theme: "থিম",
@@ -406,6 +413,7 @@ const bn: PlatformText = {
     unavailable: "এখন হ্যালো খাতার সাথে যোগাযোগ করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
     permission: "আপনার হ্যালো খাতা ইউজারের এই অনুমতি নেই। ব্যবসার মালিককে জানান।",
     slug: "৩ থেকে ৪০টি ছোট হাতের ইংরেজি অক্ষর, সংখ্যা বা ড্যাশ ব্যবহার করুন।",
+    siteExists: "আপনার একটি দোকান আগে থেকেই আছে। একটি ব্যবসায় একটিই দোকান থাকতে পারে।",
     slugTaken: "এই ওয়েব ঠিকানা নেওয়া হয়ে গেছে। অন্য একটি দিন।",
     image: "PNG, JPG বা WebP ছবি দিন, সর্বোচ্চ ২ MB।",
     tooManyImages: "অনেক ছবি আপলোড হয়েছে। ডিজাইন সেভ করে আগামীকাল আবার চেষ্টা করুন।",

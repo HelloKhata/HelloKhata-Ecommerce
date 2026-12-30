@@ -7,27 +7,40 @@ import { encrypt } from "./crypto";
 import { db } from "./db";
 import { DEFAULT_DESIGN, type DeliveryZone } from "./design";
 import { callAsMerchant, callAsSite, ErpError } from "./erp";
-import { toPlatformError, type Merchant } from "./merchant";
+import { getMySites, toPlatformError, type Merchant } from "./merchant";
 import { env } from "./env";
 import { shopUrl } from "./hosts";
 
-type NewSite = { name: string; slug: string; branchId: string; language: Language };
+type NewSite = { name: string; slug: string; language: Language };
 
 /** Usual delivery fees in Bangladesh, as a starting point. */
 const DEFAULT_FEES = [60, 120];
 
+class SiteExistsError extends Error {}
+
 /**
- * Creates a website: gets it access to the ERP, registers its store and copies the products.
- * The merchant never sees the client secret.
+ * Creates the one website of a business: gets it access to the ERP, registers its store and
+ * copies the products. The merchant never sees the client secret.
  */
 export async function createSite(
   merchant: Merchant,
   input: NewSite,
 ): Promise<{ id: string } | { error: PlatformError }> {
-  // Step 1: Refuse a taken address before anything is created in the ERP
+  // Step 1: Refuse a second website or a taken address before anything is created in the ERP
+  // Websites saved by now that the ERP then does not list were disconnected there. They must not
+  // block a new start. Read first, so one that is saved in between is not mistaken for them
+  const disconnected = await db().site.findMany({
+    where: { businessId: merchant.businessId },
+    select: { id: true },
+  });
+  try {
+    if ((await getMySites()).length > 0) return { error: "siteExists" };
+  } catch (error) {
+    return { error: toPlatformError(error) };
+  }
   if (await db().site.findUnique({ where: { slug: input.slug } })) return { error: "slugTaken" };
 
-  // Step 2: Create access for one branch. The ERP checks that this user may do that
+  // Step 2: Create access. The ERP checks that this user may do that
   let client: { client_id: string; client_secret: string };
   let currency: string;
   try {
@@ -38,7 +51,6 @@ export async function createSite(
     ));
     client = await callAsMerchant(merchant.token, "POST", "/v1/api-clients", {
       name: input.name,
-      branch_id: input.branchId,
     });
   } catch (error) {
     return { error: toPlatformError(error) };
@@ -61,16 +73,28 @@ export async function createSite(
     const zones: DeliveryZone[] = getPlatformText(input.language).defaultZones.map(
       (name, index) => ({ id: randomUUID(), name, fee: DEFAULT_FEES[index] }),
     );
-    const site = await db().site.create({
-      data: {
-        ...input,
-        ...credentials,
-        businessId: merchant.businessId,
-        currency,
-        storeId: store.store_id,
-        draft: DEFAULT_DESIGN,
-        deliveryZones: zones,
-      },
+    const site = await db().$transaction(async (tx) => {
+      // Two clicks or two users at once both pass step 1, so they take turns here. A unique
+      // businessId cannot do this, because disconnected websites stay saved
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${merchant.businessId}, 0))`;
+      const other = await tx.site.findFirst({
+        where: {
+          businessId: merchant.businessId,
+          id: { notIn: disconnected.map(({ id }) => id) },
+        },
+      });
+      if (other) throw new SiteExistsError();
+      return tx.site.create({
+        data: {
+          ...input,
+          ...credentials,
+          businessId: merchant.businessId,
+          currency,
+          storeId: store.store_id,
+          draft: DEFAULT_DESIGN,
+          deliveryZones: zones,
+        },
+      });
     });
 
     // Step 4: Copy the products. If this fails, the first visit tries again
@@ -84,6 +108,7 @@ export async function createSite(
     await callAsMerchant(merchant.token, "DELETE", `/v1/api-clients/${client.client_id}`).catch(
       (failure) => console.error(`Client ${client.client_id} was not removed:`, failure),
     );
+    if (error instanceof SiteExistsError) return { error: "siteExists" };
     // Two merchants chose the same address at the same moment
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")
       return { error: "slugTaken" };

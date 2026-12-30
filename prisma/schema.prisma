@@ -21,11 +21,10 @@ model Session {
   @@index([expiresAt])
 }
 
-/// One website, connected to one branch of one ERP business.
+/// One website of one ERP business. The ERP decides which branch serves its orders.
 model Site {
   id               String         @id @default(uuid())
   businessId       String
-  branchId         String
   /// Subdomain
   slug             String         @unique
   name             String

@@ -173,7 +173,7 @@ const choosable = (siteId: string, filter: ChoiceFilter): Prisma.ProductWhereInp
   ...(filter.visibility !== "all" && { isShown: filter.visibility === "shown" }),
 });
 
-/** All products of the ERP branch, for the merchant to choose from. */
+/** All products of the online branch, for the merchant to choose from. */
 export async function findChoices(siteId: string, filter: ChoiceFilter, page: number) {
   const where = choosable(siteId, filter);
   const [products, total] = await Promise.all([
