@@ -10,11 +10,13 @@ import {
   Logo,
   NoProducts,
   Pagination,
+  PolicyLinks,
   SearchForm,
   SortLinks,
 } from "@/components/shop/parts";
 import { Price, PriceNote, StockNote } from "@/components/shop/price";
 import { ProductImage } from "@/components/shop/product-image";
+import { AskAboutProduct } from "@/components/shop/whatsapp";
 import type { SectionId } from "@/lib/design";
 import { categoryName, type Shop } from "@/lib/shop";
 import type { HomeProps, LayoutProps, ProductListProps, ProductPageProps, Theme } from "../types";
@@ -86,6 +88,7 @@ function Layout({ shop, children }: LayoutProps) {
           <Link href="/track" className="underline-offset-4 hover:underline">
             {t.trackOrder}
           </Link>
+          <PolicyLinks shop={shop} />
           <LanguageSwitch shop={shop} />
         </div>
       </footer>
@@ -236,7 +239,7 @@ function ProductPage({ shop, product, related }: ProductPageProps) {
         />
         <div className={`${EDGE} py-8 md:sticky md:top-0 md:self-start md:py-16`}>
           {product.brand && <p className="mb-2">{product.brand}</p>}
-          <h1 className="text-3xl leading-tight font-semibold text-balance md:text-5xl">
+          <h1 className="text-3xl leading-tight font-semibold text-balance md:text-5xl wrap-anywhere">
             {product.name}
           </h1>
           <p className="mt-4 text-2xl">
@@ -254,6 +257,7 @@ function ProductPage({ shop, product, related }: ProductPageProps) {
           <p className="mt-2 text-sm">
             <StockNote shop={shop} product={product} />
           </p>
+          <AskAboutProduct shop={shop} product={product} />
           {product.description && (
             <p className="mt-8 leading-relaxed whitespace-pre-line">{product.description}</p>
           )}

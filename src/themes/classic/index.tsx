@@ -10,11 +10,13 @@ import {
   Logo,
   NoProducts,
   Pagination,
+  PolicyLinks,
   SearchForm,
   SortLinks,
 } from "@/components/shop/parts";
 import { Price, PriceNote, StockNote } from "@/components/shop/price";
 import { ProductImage } from "@/components/shop/product-image";
+import { AskAboutProduct } from "@/components/shop/whatsapp";
 import type { SectionId } from "@/lib/design";
 import { categoryName, type Shop } from "@/lib/shop";
 import type { HomeProps, LayoutProps, ProductListProps, ProductPageProps, Theme } from "../types";
@@ -72,11 +74,12 @@ function Layout({ shop, children }: LayoutProps) {
             <p className="mt-1 text-neutral-600">{design.tagline}</p>
           </div>
           <ContactDetails shop={shop} />
-          <p>
-            <Link href="/track" className="underline-offset-4 hover:underline">
+          <div>
+            <Link href="/track" className="inline-block py-1 underline-offset-4 hover:underline">
               {t.trackOrder}
             </Link>
-          </p>
+            <PolicyLinks shop={shop} />
+          </div>
         </div>
       </footer>
     </div>
@@ -241,7 +244,9 @@ function ProductPage({ shop, product, related }: ProductPageProps) {
           className="aspect-square rounded-shop"
         />
         <div>
-          <h1 className="text-3xl leading-tight font-bold text-balance">{product.name}</h1>
+          <h1 className="text-3xl leading-tight font-bold text-balance wrap-anywhere">
+            {product.name}
+          </h1>
           <p className="mt-4 text-3xl font-bold">
             <Price shop={shop} product={product} />
           </p>
@@ -257,6 +262,7 @@ function ProductPage({ shop, product, related }: ProductPageProps) {
             stock={product.stock}
             allowDecimal={product.allowDecimal}
           />
+          <AskAboutProduct shop={shop} product={product} />
           {product.description && (
             <p className="mt-6 border-t border-neutral-200 pt-6 leading-relaxed whitespace-pre-line">
               {product.description}

@@ -21,7 +21,9 @@ export default async function SiteLayout({ params, children }: Props) {
             { href: `/dashboard/${site.id}`, label: t.overview },
             { href: `/dashboard/${site.id}/products`, label: t.products },
             { href: `/dashboard/${site.id}/orders`, label: t.orders },
+            { href: `/dashboard/${site.id}/coupons`, label: t.coupons },
             { href: `/dashboard/${site.id}/design`, label: t.design },
+            { href: `/dashboard/${site.id}/policies`, label: t.policies },
             { href: `/dashboard/${site.id}/settings`, label: t.settings },
           ]}
         >

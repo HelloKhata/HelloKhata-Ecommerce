@@ -10,7 +10,8 @@ import { isPreviewToken } from "./crypto";
 import { db } from "./db";
 import { DEFAULT_DESIGN, designSchema, type DeliveryZone, type Design } from "./design";
 import { env } from "./env";
-import { parseHost } from "./hosts";
+import { parseHost, shopUrl } from "./hosts";
+import { listPolicies, readPolicies, type PolicyId } from "./policies";
 
 export const PREVIEW_COOKIE = "preview";
 export const LANGUAGE_COOKIE = "lang";
@@ -18,11 +19,15 @@ export const LANGUAGE_COOKIE = "lang";
 /** What themes and pages need to show a shop. Holds no secrets. */
 export type Shop = {
   id: string;
+  /** Public address, without a slash at the end */
+  url: string;
   name: string;
   currency: string;
   lang: Language;
   t: ShopText;
   design: Design;
+  /** Policy pages that exist */
+  policies: PolicyId[];
   isPreview: boolean;
   categories: Category[];
   cartCount: number;
@@ -63,11 +68,13 @@ export const getShop = cache(async (): Promise<Shop | null> => {
   const [categories, cart] = await Promise.all([findCategories(site.id), readCart()]);
   return {
     id: site.id,
+    url: shopUrl(site.slug, env().ROOT_DOMAIN),
     name: site.name,
     currency: site.currency,
     lang,
     t: getShopText(lang),
     design: readDesign(saved),
+    policies: listPolicies(readPolicies(site.policies)),
     isPreview: preview,
     categories,
     cartCount: cart.length,

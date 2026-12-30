@@ -56,6 +56,11 @@ export async function callAsMerchant<T>(
   return (await readJson<T>(await send(method, path, token, body))).data;
 }
 
+/** Reads one page of a list as the signed-in merchant. */
+export async function listAsMerchant<T>(token: string, path: string): Promise<Reply<T[]>> {
+  return readJson<T[]>(await send("GET", path, token));
+}
+
 /** Exchanges the one-time code from the ERP's shop button for that user's access token. */
 export async function exchangeShopCode(code: string): Promise<string> {
   const response = await send("POST", "/auth/shop-code/exchange", null, { code });
@@ -166,7 +171,15 @@ export type ErpOrder = {
   tracking_number: string | null;
   customer: { name: string; phone: string; address: string | null };
   coupon_code: string | null;
-  items: { sku: string; name: string; unit_price: number; quantity: number; total: number }[];
+  items: {
+    /** Null when the product lost its SKU after the order */
+    sku: string | null;
+    name: string;
+    unit_price: number;
+    quantity: number;
+    returned_quantity: number;
+    total: number;
+  }[];
   invoice: {
     invoice_no: string;
     subtotal: number;
@@ -174,9 +187,29 @@ export type ErpOrder = {
     tax: number;
     shipping_fee: number;
     total: number;
+    paid_amount: number;
+    refunded_amount: number;
     due_amount: number;
   };
   created_at: string;
+};
+
+/** A coupon works in every shop of the business. */
+export type ErpCoupon = {
+  coupon_id: string;
+  code: string;
+  type: "PERCENT" | "FIXED";
+  value: number;
+  max_discount: number | null;
+  min_subtotal: number;
+  starts_at: string | null;
+  /** First moment at which the coupon no longer works */
+  ends_at: string | null;
+  usage_limit: number | null;
+  usage_limit_per_customer: number | null;
+  times_used: number;
+  is_active: boolean;
+  updated_at: string;
 };
 
 /** Sales of a store. The ERP also sends cost and profit, which this project does not use. */

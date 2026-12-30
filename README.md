@@ -49,6 +49,10 @@ Open http://localhost:4000. A shop opens at `http://<its-address>.localhost:4000
 - **Choosing products:** the merchant ticks what the website sells (`Product.isShown`). New products from the ERP stay hidden until then, and an update never changes the choice.
 - **Products** are copied for fast pages and search. A visit starts an update if the last one is over a minute old. Cart and checkout always use live prices and stock.
 - **Orders** are saved here before they are sent, so a retry after a lost reply cannot create a second order.
+- **Coupons** are created and changed in the dashboard, and the ERP checks them at checkout.
+- **Refunds:** the merchant records returned products and money given back. The ERP does the stock and accounts; no money is sent.
+- **Policy pages** start with a suggested text in the shop's language. Customers see nothing until the merchant saves them, and an empty one is hidden.
+- **Shared links** carry the product's picture and price text, and structured data tells Google price and stock.
 - **Design:** the merchant edits a draft. Publishing copies it to the live design.
 
 ## Shop button in the ERP

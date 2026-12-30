@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizePhone } from "./phone";
 
 export const THEME_IDS = ["classic", "fashion"] as const;
 export const FONT_IDS = ["anek", "hind", "serif"] as const;
@@ -30,6 +31,8 @@ export const designSchema = z.object({
   contact: z.object({ phone: text(30), email: text(120), address: text(200) }),
   facebook: link,
   instagram: link,
+  /** Number for the chat button. Empty means no button */
+  whatsapp: text(30).refine((phone) => !phone || normalizePhone(phone) !== null),
 });
 
 export type Design = z.infer<typeof designSchema>;
@@ -47,6 +50,7 @@ export const DEFAULT_DESIGN: Design = {
   contact: { phone: "", email: "", address: "" },
   facebook: "",
   instagram: "",
+  whatsapp: "",
 };
 
 /** Black or white, whichever is easier to read on a colour. */

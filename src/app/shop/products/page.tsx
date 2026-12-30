@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listUrl } from "@/components/shop/parts";
 import { findProducts, SORTS, type ProductFilter } from "@/lib/catalog";
 import { categoryName, requireShop } from "@/lib/shop";
 import { THEMES } from "@/themes";
@@ -24,6 +25,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const category = shop.categories.find(({ id }) => id === filter.categoryId);
   return {
     title: category ? categoryName(category, shop.lang) : shop.t.allProducts,
+    // The same products in another order are not another page for Google
+    alternates: { canonical: listUrl({ ...filter, sort: "name" }) },
     ...(filter.search && { robots: { index: false } }),
   };
 }
