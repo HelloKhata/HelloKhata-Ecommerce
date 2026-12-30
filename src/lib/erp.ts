@@ -62,6 +62,9 @@ export async function exchangeShopCode(code: string): Promise<string> {
   return (await readJson<{ accessToken: string }>(response)).data.accessToken;
 }
 
+/** The branch from which every website of a business sells. */
+export type ErpSettings = { online_branch_id: string; online_branch_name: string };
+
 export type SiteCredentials = { clientId: string; clientSecret: string };
 
 const tokens = new Map<string, { value: string; endsAt: number }>();

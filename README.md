@@ -43,8 +43,9 @@ Open http://localhost:4000. A shop opens at `http://<its-address>.localhost:4000
 
 - **Sign-in:** the merchant's browser signs in to the ERP directly. This server receives only the ERP token, so passwords never pass through it.
 - **Shop button in the ERP:** signs the merchant in without a login page. See below.
-- **Creating a shop** creates its access in the ERP. The client secret is stored encrypted with `APP_KEY`.
+- **Creating a shop** creates its access in the ERP. A business can have one shop. If it is disconnected in the ERP, the merchant can create a new one. The client secret is stored encrypted with `APP_KEY`.
 - **Permissions:** every dashboard page asks the ERP which websites the user may manage.
+- **Branch:** every shop of a business sells from one ERP branch, at first the main one. The merchant changes it in the settings; the ERP stores it, and only new orders go to the new branch.
 - **Choosing products:** the merchant ticks what the website sells (`Product.isShown`). New products from the ERP stay hidden until then, and an update never changes the choice.
 - **Products** are copied for fast pages and search. A visit starts an update if the last one is over a minute old. Cart and checkout always use live prices and stock.
 - **Orders** are saved here before they are sent, so a retry after a lost reply cannot create a second order.

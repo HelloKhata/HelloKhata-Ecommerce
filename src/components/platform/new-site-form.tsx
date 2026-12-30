@@ -6,7 +6,7 @@ import { createSiteAction } from "@/app/(platform)/actions";
 import { submitTo } from "@/components/submit";
 import { getPlatformText } from "@/i18n/platform";
 
-type Props = { lang: Language; rootDomain: string; branches: { id: string; name: string }[] };
+type Props = { lang: Language; rootDomain: string };
 
 const toSlug = (name: string) =>
   name
@@ -15,12 +15,11 @@ const toSlug = (name: string) =>
     .replace(/^-|-$/g, "")
     .slice(0, 40);
 
-export function NewSiteForm({ lang, rootDomain, branches }: Props) {
+export function NewSiteForm({ lang, rootDomain }: Props) {
   const t = getPlatformText(lang);
   const [name, setName] = useState("");
   // Follows the name until the merchant types an address
   const [slug, setSlug] = useState<string | null>(null);
-  const [branchId, setBranchId] = useState(branches[0]?.id);
   const [language, setLanguage] = useState<string>(lang);
   const [state, action, isPending] = useActionState(createSiteAction, null);
   return (
@@ -54,23 +53,6 @@ export function NewSiteForm({ lang, rootDomain, branches }: Props) {
           <span className="font-normal">.{rootDomain}</span>
         </span>
         <span className="mt-1 block text-sm font-normal text-ink/70">{t.addressHint}</span>
-      </label>
-      <label className="block font-medium">
-        {t.branch}
-        <select
-          name="branchId"
-          required
-          value={branchId}
-          onChange={(event) => setBranchId(event.target.value)}
-          className="khata-input mt-1"
-        >
-          {branches.map((branch) => (
-            <option key={branch.id} value={branch.id}>
-              {branch.name}
-            </option>
-          ))}
-        </select>
-        <span className="mt-1 block text-sm font-normal text-ink/70">{t.branchHint}</span>
       </label>
       <label className="block font-medium">
         {t.language}

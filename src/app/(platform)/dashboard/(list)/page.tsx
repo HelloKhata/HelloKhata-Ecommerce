@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getPlatformText } from "@/i18n/platform";
 import { env } from "@/lib/env";
 import { shopUrl } from "@/lib/hosts";
@@ -11,17 +12,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DashboardPage() {
   const [sites, lang] = await Promise.all([getMySites(), getPlatformLanguage()]);
+  if (sites.length === 1) redirect(`/dashboard/${sites[0].id}`);
   const t = getPlatformText(lang);
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold">{t.mySites}</h1>
-        {sites.length > 0 && (
-          <Link href="/dashboard/new" className="khata-button">
-            {t.newSite}
-          </Link>
-        )}
-      </div>
+      <h1 className="mb-6 text-3xl font-bold">{t.mySites}</h1>
       {sites.length === 0 ? (
         <div className="rounded-lg bg-white px-6 py-16 text-center">
           <p className="mb-6 text-lg">{t.noSites}</p>
@@ -30,6 +25,7 @@ export default async function DashboardPage() {
           </Link>
         </div>
       ) : (
+        // Only businesses that created several before the limit of one get here
         <ul className="divide-y divide-rule rounded-lg bg-white">
           {sites.map((site) => (
             <li key={site.id}>
