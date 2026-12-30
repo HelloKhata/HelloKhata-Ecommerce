@@ -15,6 +15,12 @@ export function formatMoney(amount: number, currency: string, lang: Language): s
 export const formatNumber = (value: number, lang: Language) =>
   new Intl.NumberFormat(locale(lang), { maximumFractionDigits: 3 }).format(value);
 
+/** Formats a day such as 2026-12-31, which has no time and so no time zone. */
+export const formatDay = (day: string, lang: Language) =>
+  new Intl.DateTimeFormat(locale(lang), { dateStyle: "medium", timeZone: "UTC" }).format(
+    new Date(day),
+  );
+
 export const formatDate = (value: string | Date, lang: Language) =>
   new Intl.DateTimeFormat(locale(lang), {
     dateStyle: "medium",

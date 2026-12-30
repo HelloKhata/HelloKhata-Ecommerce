@@ -11,6 +11,8 @@ import { setShown, syncCatalog, VISIBILITIES } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { deliveryZonesSchema, designSchema, type Design } from "@/lib/design";
 import { callAsMerchant, callAsSite, ErpError, type ErpOrder } from "@/lib/erp";
+import { policiesSchema, type Policies } from "@/lib/policies";
+import { REFUND_METHODS } from "@/lib/refunds";
 import { isAllowedSlug } from "@/lib/hosts";
 import { detectImage } from "@/lib/image";
 import {
@@ -175,7 +177,10 @@ export async function saveDesign(
   publish: boolean,
 ): Promise<Failure | { ok: true }> {
   const design = designSchema.safeParse(input);
-  if (!design.success) return { error: "invalid" };
+  if (!design.success)
+    return {
+      error: design.error.issues.some(({ path }) => path[0] === "whatsapp") ? "phone" : "invalid",
+    };
   try {
     const site = await getEditableSite(siteId);
     const imageIds = getImageIds(design.data);
@@ -235,6 +240,23 @@ export async function saveSettings(
   return { ok: true };
 }
 
+/** Saves the policy pages. Customers see them at once; an empty one disappears. */
+export async function savePolicies(
+  siteId: string,
+  input: Policies,
+): Promise<Failure | { ok: true }> {
+  const policies = policiesSchema.safeParse(input);
+  if (!policies.success) return { error: "invalid" };
+  try {
+    const site = await getEditableSite(siteId);
+    await db().site.update({ where: { id: site.id }, data: { policies: policies.data } });
+  } catch (error) {
+    return { error: toPlatformError(error) };
+  }
+  refresh();
+  return { ok: true };
+}
+
 const findOrder = async (siteId: string, orderId: string) => {
   const site = await getEditableSite(siteId);
   const order = await db().order.findFirstOrThrow({
@@ -286,6 +308,112 @@ export async function receiveCash(
         method: "cash",
         amount: data.invoice.due_amount,
       });
+  } catch (error) {
+    return { error: toPlatformError(error) };
+  }
+  refresh();
+  return { ok: true };
+}
+
+const refundSchema = z.object({
+  key: z.uuid(),
+  amount: z.number().min(0).multipleOf(0.01),
+  method: z.enum(REFUND_METHODS),
+  items: z
+    .array(z.object({ sku: z.string().min(1).max(100), quantity: z.number().positive() }))
+    .max(100),
+});
+
+/**
+ * Records returned products and money given back. The ERP checks both against the order, and
+ * names the most that can be refunded when the amount is too high.
+ */
+export async function refundOrder(
+  siteId: string,
+  orderId: string,
+  input: z.infer<typeof refundSchema>,
+): Promise<Failure | { maxRefund: number } | { ok: true }> {
+  const refund = refundSchema.safeParse(input);
+  if (!refund.success) return { error: "invalid" };
+  const { key, amount, method, items } = refund.data;
+  try {
+    const { site, order } = await findOrder(siteId, orderId);
+    await callAsSite(site, "POST", "/refunds", {
+      order_id: order.erpOrderId,
+      external_refund_id: `REFUND-${order.number}-${key}`,
+      method,
+      amount,
+      ...(items.length > 0 && { items }),
+    });
+  } catch (error) {
+    if (error instanceof ErpError && typeof error.details.max_refund === "number")
+      return { maxRefund: error.details.max_refund };
+    return { error: toPlatformError(error) };
+  }
+  refresh();
+  return { ok: true };
+}
+
+const couponMoney = z.number().positive().max(10_000_000);
+const couponCount = z.number().int().positive().max(1_000_000);
+const couponRulesSchema = z.object({
+  type: z.enum(["PERCENT", "FIXED"]),
+  value: couponMoney,
+  max_discount: couponMoney.nullable(),
+  min_subtotal: z.number().min(0).max(10_000_000),
+  starts_at: z.iso.date().nullable().optional(),
+  ends_at: z.iso.date().nullable().optional(),
+  usage_limit: couponCount.nullable(),
+  usage_limit_per_customer: couponCount.nullable(),
+});
+export type CouponInput = z.infer<typeof couponRulesSchema>;
+
+const couponIdSchema = z.string().regex(/^[a-z0-9]{1,60}$/);
+const couponTargetSchema = z.union([
+  z.object({ id: couponIdSchema }),
+  z.object({
+    code: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9_-]{1,40}$/),
+  }),
+]);
+
+/**
+ * Creates a coupon, or changes the rules of one. Coupons belong to the business, so the ERP
+ * decides with the merchant's own token which ones this user may touch.
+ */
+export async function saveCoupon(
+  target: z.infer<typeof couponTargetSchema>,
+  input: CouponInput,
+): Promise<Failure | { ok: true }> {
+  const coupon = couponTargetSchema.safeParse(target);
+  const rules = couponRulesSchema.safeParse(input);
+  if (!coupon.success || !rules.success) return { error: "invalid" };
+  const { token } = await requireMerchant();
+  try {
+    if ("id" in coupon.data)
+      await callAsMerchant(token, "PATCH", `/v1/coupons/${coupon.data.id}`, rules.data);
+    else await callAsMerchant(token, "POST", "/v1/coupons", { ...coupon.data, ...rules.data });
+  } catch (error) {
+    // For example a last day before the first one
+    if (error instanceof ErpError && error.status === 400) return { error: "invalid" };
+    if (error instanceof ErpError && error.status === 409) return { error: "couponTaken" };
+    return { error: toPlatformError(error) };
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function setCouponActive(
+  couponId: string,
+  isActive: boolean,
+): Promise<Failure | { ok: true }> {
+  const id = couponIdSchema.safeParse(couponId);
+  if (!id.success || typeof isActive !== "boolean") return { error: "invalid" };
+  const { token } = await requireMerchant();
+  try {
+    await callAsMerchant(token, "PATCH", `/v1/coupons/${id.data}`, { is_active: isActive });
   } catch (error) {
     return { error: toPlatformError(error) };
   }

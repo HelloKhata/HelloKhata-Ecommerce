@@ -96,9 +96,14 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/sh
               <Totals totals={order.invoice} t={t} money={money} />
               {order.status === "confirmed" && (
                 <p className="mt-3 font-medium">
-                  {order.payment_status === "paid"
-                    ? t.paid
-                    : `${t.toPay}: ${money(order.invoice.due_amount)}`}
+                  {order.invoice.due_amount > 0
+                    ? `${t.toPay}: ${money(order.invoice.due_amount)}`
+                    : t.paid}
+                </p>
+              )}
+              {order.invoice.refunded_amount > 0 && (
+                <p className="mt-1 font-medium">
+                  {t.givenBack}: {money(order.invoice.refunded_amount)}
                 </p>
               )}
             </section>

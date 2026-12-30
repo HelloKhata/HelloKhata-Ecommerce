@@ -104,6 +104,26 @@ export function ContactDetails({ shop: { t, design } }: { shop: Shop }) {
   );
 }
 
+export function PolicyLinks({ shop: { t, policies } }: { shop: Shop }) {
+  if (policies.length === 0) return null;
+  return (
+    <nav aria-label={t.policies}>
+      <ul>
+        {policies.map((id) => (
+          <li key={id}>
+            <Link
+              href={`/policies/${id}`}
+              className="inline-block py-1 underline-offset-4 hover:underline"
+            >
+              {t.policyNames[id]}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /** Address of the product list with some filters changed. */
 export function listUrl(filter: Partial<ProductFilter>): string {
   const query = new URLSearchParams();

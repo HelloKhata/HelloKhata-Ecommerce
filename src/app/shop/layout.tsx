@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { LanguageProvider } from "@/components/language";
+import { WhatsAppButton } from "@/components/shop/whatsapp";
 import { getShopText } from "@/i18n/shop";
 import { DEFAULT_DESIGN, getTextColor } from "@/lib/design";
 import { FONT_CLASS } from "@/lib/fonts";
@@ -12,11 +13,21 @@ export async function generateMetadata(): Promise<Metadata> {
   const site = await findSite();
   const shop = site && (await getShop());
   if (!shop) return { title: site?.name ?? "404", robots: { index: false } };
-  const { logoId, tagline, about } = shop.design;
+  const { logoId, banner, tagline, about } = shop.design;
+  const imageId = banner.imageId ?? logoId;
   return {
     title: { default: shop.name, template: `%s | ${shop.name}` },
     description: tagline || about.slice(0, 160) || undefined,
     robots: shop.isPreview ? { index: false } : undefined,
+    metadataBase: new URL(shop.url),
+    // Next.js adds the title and description of each page
+    openGraph: {
+      type: "website",
+      siteName: shop.name,
+      locale: shop.lang === "bn" ? "bn_BD" : "en_GB",
+      ...(imageId && { images: `/media/${imageId}` }),
+    },
+    twitter: { card: imageId ? "summary_large_image" : "summary" },
     icons: logoId ? { icon: `/media/${logoId}` } : undefined,
   };
 }
@@ -50,7 +61,10 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
   } as CSSProperties;
   return (
     <html lang={lang} style={style}>
-      <body className={FONT_CLASS[design.font]}>
+      <body
+        // Room below the footer, so the chat button never covers its last line
+        className={`${FONT_CLASS[design.font]} ${design.whatsapp ? "pb-20 md:pb-0" : ""}`}
+      >
         {shop.isPreview && (
           <p className="flex flex-wrap items-center justify-center gap-x-4 bg-neutral-900 px-4 py-2 text-center text-sm text-white">
             {t.previewBar}
@@ -63,6 +77,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
         )}
         <LanguageProvider lang={lang}>
           <theme.Layout shop={shop}>{children}</theme.Layout>
+          <WhatsAppButton shop={shop} />
         </LanguageProvider>
       </body>
     </html>

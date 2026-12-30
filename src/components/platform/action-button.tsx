@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import {
   cancelOrder,
   receiveCash,
+  setCouponActive,
   showProducts,
   syncNow,
   takeOffline,
@@ -89,6 +90,19 @@ export function CashButton({ siteId, orderId, lang }: OrderProps) {
   const t = getPlatformText(lang);
   return (
     <ActionButton lang={lang} label={t.cashReceived} run={() => receiveCash(siteId, orderId)} />
+  );
+}
+
+type CouponProps = { lang: Language; couponId: string; isActive: boolean };
+
+export function CouponSwitch({ lang, couponId, isActive }: CouponProps) {
+  const t = getPlatformText(lang);
+  return (
+    <ActionButton
+      lang={lang}
+      label={isActive ? t.couponTurnOff : t.couponTurnOn}
+      run={() => setCouponActive(couponId, !isActive)}
+    />
   );
 }
 

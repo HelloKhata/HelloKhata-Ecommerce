@@ -61,7 +61,10 @@ export function DesignForm({ siteId, siteName, lang, saved, fontClasses }: Props
     change({ sections });
   }
 
-  const text = (key: "tagline" | "announcement" | "facebook" | "instagram", maxLength: number) => ({
+  const text = (
+    key: "tagline" | "announcement" | "facebook" | "instagram" | "whatsapp",
+    maxLength: number,
+  ) => ({
     value: design[key],
     maxLength,
     onChange: (event: { target: { value: string } }) => change({ [key]: event.target.value }),
@@ -254,6 +257,12 @@ export function DesignForm({ siteId, siteName, lang, saved, fontClasses }: Props
             <TextField label={t.email} type="email" {...contact("email", 120)} />
           </div>
           <TextField label={t.shopAddress} {...contact("address", 200)} />
+          <TextField
+            label={t.whatsApp}
+            hint={t.whatsAppHint}
+            type="tel"
+            {...text("whatsapp", 30)}
+          />
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField
               label="Facebook"
