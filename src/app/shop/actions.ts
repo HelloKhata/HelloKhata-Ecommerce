@@ -19,6 +19,7 @@ import { env } from "@/lib/env";
 import { ErpError } from "@/lib/erp";
 import { normalizePhone } from "@/lib/phone";
 import { getSite, isPreview, LANGUAGE_COOKIE } from "@/lib/shop";
+import { readWishlist, writeWishlist } from "@/lib/wishlist";
 
 /** Order numbers have no 0, 1, I, L or O; whoever types one means nothing else. */
 const NUMBER_LENGTH = createOrderNumber().length;
@@ -52,6 +53,20 @@ export async function setQuantity(sku: string, quantity: number) {
   await writeCart(
     cart.flatMap((line) => (line.sku !== sku ? line : quantity > 0 ? { sku, quantity } : [])),
   );
+}
+
+/** Saves a product in the wishlist or removes it. */
+export async function setWished(_: unknown, form: FormData): Promise<"full" | null> {
+  const site = await getSite();
+  const sku = String(form.get("sku"));
+  const others = (await readWishlist(site.id)).filter((saved) => saved !== sku);
+  if (!form.get("wished")) {
+    await writeWishlist(others);
+    return null;
+  }
+  const product = await findProduct(site.id, sku);
+  if (!product) return null;
+  return (await writeWishlist([product.sku, ...others])) ? null : "full";
 }
 
 export async function updateQuote(input: {

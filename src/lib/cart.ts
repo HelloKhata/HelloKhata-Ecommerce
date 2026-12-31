@@ -14,7 +14,11 @@ export type CartLine = {
 
 /** Reads the cart with live prices and stock from the ERP. */
 export async function loadCart(site: Site): Promise<CartLine[]> {
-  const entries = await readCart();
+  return loadLines(site, await readCart());
+}
+
+/** Adds live prices and stock from the ERP to SKUs that the browser remembers. */
+export async function loadLines(site: Site, entries: CartEntry[]): Promise<CartLine[]> {
   if (entries.length === 0) return [];
   // A comma separates SKUs in the request, so one inside a SKU cannot be sent
   const skus = entries.map(({ sku }) => sku).filter((sku) => !sku.includes(","));

@@ -17,6 +17,7 @@ import {
 import { Price, PriceNote, StockNote } from "@/components/shop/price";
 import { ProductImage } from "@/components/shop/product-image";
 import { AskAboutProduct } from "@/components/shop/whatsapp";
+import { WishButton, WishlistLink } from "@/components/shop/wishlist";
 import type { SectionId } from "@/lib/design";
 import { categoryName, type Shop } from "@/lib/shop";
 import type { HomeProps, LayoutProps, ProductListProps, ProductPageProps, Theme } from "../types";
@@ -72,6 +73,7 @@ function Layout({ shop, children }: LayoutProps) {
           <div className="hidden sm:block">
             <LanguageSwitch shop={shop} />
           </div>
+          <WishlistLink count={shop.wishlist.length} />
           <CartLink shop={shop} />
         </div>
       </header>
@@ -98,24 +100,32 @@ function Layout({ shop, children }: LayoutProps) {
 
 function ProductCard({ shop, product }: { shop: Shop; product: Product }) {
   return (
-    <Link href={`/products/${encodeURIComponent(product.sku)}`} className="group block">
-      <ProductImage
-        product={product}
-        sizes="(min-width: 768px) 33vw, 50vw"
-        className="aspect-[3/4]"
+    <div className="relative">
+      <Link href={`/products/${encodeURIComponent(product.sku)}`} className="group block">
+        <ProductImage
+          product={product}
+          sizes="(min-width: 768px) 33vw, 50vw"
+          className="aspect-[3/4]"
+        />
+        <span className="mt-3 flex flex-col justify-between gap-x-4 px-1 md:flex-row">
+          <span className="underline-offset-4 group-hover:underline">{product.name}</span>
+          <span className="shrink-0 font-semibold">
+            <Price shop={shop} product={product} />
+          </span>
+        </span>
+        {product.stock <= 0 && (
+          <span className="px-1 text-sm">
+            <StockNote shop={shop} product={product} />
+          </span>
+        )}
+      </Link>
+      {/* Beside the link, because a button inside a link is not valid HTML */}
+      <WishButton
+        sku={product.sku}
+        isWished={shop.wishlist.includes(product.sku)}
+        className="absolute top-2 right-2"
       />
-      <span className="mt-3 flex flex-col justify-between gap-x-4 px-1 md:flex-row">
-        <span className="underline-offset-4 group-hover:underline">{product.name}</span>
-        <span className="shrink-0 font-semibold">
-          <Price shop={shop} product={product} />
-        </span>
-      </span>
-      {product.stock <= 0 && (
-        <span className="px-1 text-sm">
-          <StockNote shop={shop} product={product} />
-        </span>
-      )}
-    </Link>
+    </div>
   );
 }
 
@@ -257,6 +267,12 @@ function ProductPage({ shop, product, related }: ProductPageProps) {
           <p className="mt-2 text-sm">
             <StockNote shop={shop} product={product} />
           </p>
+          <WishButton
+            sku={product.sku}
+            isWished={shop.wishlist.includes(product.sku)}
+            withLabel
+            className="mt-2"
+          />
           <AskAboutProduct shop={shop} product={product} />
           {product.description && (
             <p className="mt-8 leading-relaxed whitespace-pre-line">{product.description}</p>

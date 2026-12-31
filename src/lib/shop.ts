@@ -12,6 +12,7 @@ import { DEFAULT_DESIGN, designSchema, type DeliveryZone, type Design } from "./
 import { env } from "./env";
 import { parseHost, shopUrl } from "./hosts";
 import { listPolicies, readPolicies, type PolicyId } from "./policies";
+import { readWishlist } from "./wishlist";
 
 export const PREVIEW_COOKIE = "preview";
 export const LANGUAGE_COOKIE = "lang";
@@ -31,6 +32,8 @@ export type Shop = {
   isPreview: boolean;
   categories: Category[];
   cartCount: number;
+  /** SKUs the visitor saved */
+  wishlist: string[];
 };
 
 /** Finds the site of the current domain. Always from the domain, never from what a visitor sends. */
@@ -65,7 +68,11 @@ export const getShop = cache(async (): Promise<Shop | null> => {
   const saved = preview ? site.draft : site.live;
   if (!saved) return null;
   await refreshCatalog(site);
-  const [categories, cart] = await Promise.all([findCategories(site.id), readCart()]);
+  const [categories, cart, wishlist] = await Promise.all([
+    findCategories(site.id),
+    readCart(),
+    readWishlist(site.id),
+  ]);
   return {
     id: site.id,
     url: shopUrl(site.slug, env().ROOT_DOMAIN),
@@ -78,6 +85,7 @@ export const getShop = cache(async (): Promise<Shop | null> => {
     isPreview: preview,
     categories,
     cartCount: cart.length,
+    wishlist,
   };
 });
 
