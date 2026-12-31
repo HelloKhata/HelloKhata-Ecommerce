@@ -11,7 +11,7 @@ export type SectionId = (typeof SECTION_IDS)[number];
 
 const text = (max: number) => z.string().trim().max(max);
 
-/** Only https links, so a merchant cannot put a script in the page. */
+/** Only https links, so a link cannot run a script. Scripts have their own place: `customCode`. */
 const link = z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(300)]);
 
 /** Everything a merchant can change about the look of a shop, whichever theme it uses. */

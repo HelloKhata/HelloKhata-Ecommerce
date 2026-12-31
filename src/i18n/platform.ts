@@ -1,4 +1,5 @@
 import type { Language } from "@prisma/client";
+import type { CodePlace } from "@/lib/custom-code";
 
 const en = {
   brand: "Hello Khata Shops",
@@ -84,6 +85,16 @@ const en = {
     privacy: "Privacy policy",
     terms: "Terms",
   },
+  customCode: "Custom code",
+  customCodeHint:
+    "Paste code from services such as Google Analytics, Google Tag Manager or Facebook Pixel. It goes on every page of your website, and customers get it as soon as you save.",
+  customCodeWarning:
+    "Only use code from services you trust. It can read what customers type, and wrong code can break your website.",
+  codePlaces: {
+    head: ["Header", "Inside <head>. For analytics, pixels and verification tags."],
+    body: ["Body", "Right after <body> opens. For example the second part of Google Tag Manager."],
+    footer: ["Footer", "Just before </body>. For chat buttons and other scripts that can wait."],
+  } as Record<CodePlace, [string, string]>,
   whatsApp: "WhatsApp number",
   whatsAppHint: "Shows a chat button on every page. Leave empty for no button.",
   productCount: "Products on the website",
@@ -277,6 +288,9 @@ const en = {
     tooMany: "Too many attempts. Wait a minute and try again.",
     unavailable: "Hello Khata cannot be reached right now. Please try again shortly.",
     permission: "Your Hello Khata user is not allowed to do this. Ask the business owner.",
+    headCode:
+      "The header code is not right. It may only have complete script, style, meta, link and noscript tags, without attributes such as onload.",
+    pageCode: "The body or footer code is not complete. Check that every tag is closed.",
     couponTaken: "You already have a coupon with this code.",
     slug: "Use 3 to 40 small letters, digits or dashes.",
     siteExists: "You already have a shop. Each business can have one.",
@@ -365,6 +379,16 @@ const bn: PlatformText = {
     delivery: "ডেলিভারি নীতি",
     privacy: "গোপনীয়তা নীতি",
     terms: "শর্তাবলি",
+  },
+  customCode: "কাস্টম কোড",
+  customCodeHint:
+    "Google Analytics, Google Tag Manager বা Facebook Pixel-এর মতো সার্ভিসের কোড এখানে দিন। কোডটি ওয়েবসাইটের সব পাতায় বসবে, আর সেভ করলেই চালু হবে।",
+  customCodeWarning:
+    "শুধু বিশ্বস্ত সার্ভিসের কোড দিন। এই কোড ক্রেতাদের লেখা তথ্য পড়তে পারে, আর ভুল কোডে ওয়েবসাইট নষ্ট হতে পারে।",
+  codePlaces: {
+    head: ["হেডার", "<head>-এর ভেতরে বসে। অ্যানালিটিক্স, পিক্সেল ও ভেরিফিকেশন ট্যাগের জন্য।"],
+    body: ["বডি", "<body> শুরু হওয়ার ঠিক পরে বসে। যেমন Google Tag Manager-এর দ্বিতীয় অংশ।"],
+    footer: ["ফুটার", "</body>-এর ঠিক আগে বসে। চ্যাট বাটন ও পরে চললেও হয় এমন স্ক্রিপ্টের জন্য।"],
   },
   whatsApp: "হোয়াটসঅ্যাপ নম্বর",
   whatsAppHint: "প্রতিটি পাতায় চ্যাট বাটন দেখা যাবে। বাটন না চাইলে খালি রাখুন।",
@@ -557,6 +581,9 @@ const bn: PlatformText = {
     tooMany: "অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে আবার চেষ্টা করুন।",
     unavailable: "এখন হ্যালো খাতার সাথে যোগাযোগ করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
     permission: "আপনার হ্যালো খাতা ইউজারের এই অনুমতি নেই। ব্যবসার মালিককে জানান।",
+    headCode:
+      "হেডারের কোড ঠিক নেই। এখানে শুধু সম্পূর্ণ script, style, meta, link ও noscript ট্যাগ দেওয়া যায়, onload-এর মতো অ্যাট্রিবিউট ছাড়া।",
+    pageCode: "বডি বা ফুটারের কোড সম্পূর্ণ নয়। সব ট্যাগ বন্ধ করা আছে কি না দেখুন।",
     couponTaken: "এই কোডের একটি কুপন আগে থেকেই আছে।",
     slug: "৩ থেকে ৪০টি ছোট হাতের ইংরেজি অক্ষর, সংখ্যা বা ড্যাশ ব্যবহার করুন।",
     siteExists: "আপনার একটি দোকান আগে থেকেই আছে। একটি ব্যবসায় একটিই দোকান থাকতে পারে।",

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { LanguageProvider } from "@/components/language";
+import { HeadCode, PageCode } from "@/components/shop/custom-code";
 import { WhatsAppButton } from "@/components/shop/whatsapp";
 import { getShopText } from "@/i18n/shop";
+import { readCustomCode } from "@/lib/custom-code";
 import { DEFAULT_DESIGN, getTextColor } from "@/lib/design";
 import { FONT_CLASS } from "@/lib/fonts";
 import { findSite, getLanguage, getShop } from "@/lib/shop";
@@ -54,6 +56,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
   }
   const { design, lang, t } = shop;
   const theme = THEMES[design.theme];
+  const code = readCustomCode(site.customCode);
   const style = {
     "--shop-primary": design.primaryColor,
     "--shop-on-primary": getTextColor(design.primaryColor),
@@ -61,10 +64,14 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
   } as CSSProperties;
   return (
     <html lang={lang} style={style}>
+      <head>
+        <HeadCode code={code.head} />
+      </head>
       <body
         // Room below the footer, so the chat button never covers its last line
         className={`${FONT_CLASS[design.font]} ${design.whatsapp ? "pb-20 md:pb-0" : ""}`}
       >
+        <PageCode code={code.body} />
         {shop.isPreview && (
           <p className="flex flex-wrap items-center justify-center gap-x-4 bg-neutral-900 px-4 py-2 text-center text-sm text-white">
             {t.previewBar}
@@ -79,6 +86,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
           <theme.Layout shop={shop}>{children}</theme.Layout>
           <WhatsAppButton shop={shop} />
         </LanguageProvider>
+        <PageCode code={code.footer} />
       </body>
     </html>
   );

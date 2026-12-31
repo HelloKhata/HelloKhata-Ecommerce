@@ -9,7 +9,13 @@ import { decrypt, encrypt, randomToken, sha256 } from "./crypto";
 import { db } from "./db";
 import { callAsMerchant, ErpError } from "./erp";
 
-const SESSION_COOKIE = "session";
+const isProduction = process.env.NODE_ENV === "production";
+/**
+ * Merchants run their own scripts on their shop's subdomain, and a subdomain can set cookies for
+ * the whole domain. Browsers refuse that for names with `__Host-`, so no shop can plant its own
+ * session here and make another merchant work in the wrong account.
+ */
+const SESSION_COOKIE = isProduction ? "__Host-session" : "session";
 /** Clears the cookie first: `/login` sends signed-in merchants back to the dashboard. */
 const SESSION_ENDED = "/session-ended";
 export const PLATFORM_LANGUAGE_COOKIE = "lang";
@@ -51,7 +57,7 @@ export async function startSession(token: string): Promise<void> {
   (await cookies()).set(SESSION_COOKIE, id, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isProduction,
     expires: expiresAt,
   });
 }
@@ -60,7 +66,8 @@ export async function endSession(): Promise<void> {
   const store = await cookies();
   const id = store.get(SESSION_COOKIE)?.value;
   if (id) await db().session.deleteMany({ where: { id: sha256(id) } });
-  store.delete(SESSION_COOKIE);
+  // Browsers ignore a change to a `__Host-` cookie that is not marked as secure
+  store.delete({ name: SESSION_COOKIE, secure: isProduction });
 }
 
 export const findMerchant = cache(async (): Promise<Merchant | null> => {

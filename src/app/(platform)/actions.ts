@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { PlatformError } from "@/i18n/platform";
 import { setShown, syncCatalog, VISIBILITIES } from "@/lib/catalog";
+import { customCodeSchema, type CustomCode } from "@/lib/custom-code";
 import { db } from "@/lib/db";
 import { deliveryZonesSchema, designSchema, type Design } from "@/lib/design";
 import { callAsMerchant, callAsSite, ErpError, type ErpOrder } from "@/lib/erp";
@@ -250,6 +251,26 @@ export async function savePolicies(
   try {
     const site = await getEditableSite(siteId);
     await db().site.update({ where: { id: site.id }, data: { policies: policies.data } });
+  } catch (error) {
+    return { error: toPlatformError(error) };
+  }
+  refresh();
+  return { ok: true };
+}
+
+/** Saves the merchant's own code. It runs in the shop at once. */
+export async function saveCustomCode(
+  siteId: string,
+  input: CustomCode,
+): Promise<Failure | { ok: true }> {
+  const code = customCodeSchema.safeParse(input);
+  if (!code.success)
+    return {
+      error: code.error.issues.some(({ path }) => path[0] === "head") ? "headCode" : "pageCode",
+    };
+  try {
+    const site = await getEditableSite(siteId);
+    await db().site.update({ where: { id: site.id }, data: { customCode: code.data } });
   } catch (error) {
     return { error: toPlatformError(error) };
   }

@@ -134,15 +134,11 @@ export default async function ChooseProductsPage({
                   lang={lang}
                   isShown={product.isShown}
                 >
-                  {product.image ? (
-                    <ProductImage
-                      product={product}
-                      sizes="48px"
-                      className="size-12 shrink-0 rounded-md"
-                    />
-                  ) : (
-                    <span className="size-12 shrink-0 rounded-md bg-page" />
-                  )}
+                  <ProductImage
+                    product={product}
+                    sizes="48px"
+                    className="size-12 shrink-0 rounded-md"
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold break-words">{product.name}</span>
                     <span className="block text-sm text-ink/70">

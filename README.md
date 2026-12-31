@@ -53,6 +53,7 @@ Open http://localhost:4000. A shop opens at `http://<its-address>.localhost:4000
 - **Coupons** are created and changed in the dashboard, and the ERP checks them at checkout.
 - **Refunds:** the merchant records returned products and money given back. The ERP does the stock and accounts; no money is sent.
 - **Policy pages** start with a suggested text in the shop's language. Customers see nothing until the merchant saves them, and an empty one is hidden.
+- **Custom code:** the merchant can add code to the header, body and footer of every shop page, for example for Google Analytics or a Facebook pixel. It is checked for unclosed tags, not for what it does. It runs only on the shop's subdomain, never in the dashboard.
 - **Shared links** carry the product's picture and price text, and structured data tells Google price and stock.
 - **Design:** the merchant edits a draft. Publishing copies it to the live design.
 

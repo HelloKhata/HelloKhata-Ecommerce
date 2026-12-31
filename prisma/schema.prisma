@@ -42,6 +42,8 @@ model Site {
   deliveryZones    Json
   /// { returns, delivery, privacy, terms }. Null until the merchant saves them
   policies         Json?
+  /// { head, body, footer }: HTML and scripts for every page. Null until the merchant saves them
+  customCode       Json?
   /// Changes in the ERP up to this moment have been copied
   catalogSyncedAt  DateTime?
   /// Last attempt, so that only one visitor starts a sync
